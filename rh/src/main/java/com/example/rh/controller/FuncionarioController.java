@@ -11,82 +11,68 @@ import java.util.List;
 @RestController
 @RequestMapping("/funcionarios")
 @CrossOrigin(origins = "*")
-
 public class FuncionarioController {
 
-    private FuncionarioService service;
+    private final FuncionarioService funcionarioService;
 
-    public FuncionarioController(FuncionarioService service) {
-        this.service = service;
+    public FuncionarioController(FuncionarioService funcionarioService) {
+
+        this.funcionarioService = funcionarioService;
     }
 
     @GetMapping
-    public List<Funcionario> listarTodos() {
-        return service.listarTodos();
+    public ResponseEntity<List<Funcionario>> listarTodos() {
+
+        List<Funcionario> funcionarios = funcionarioService.listarTodos();
+
+        return ResponseEntity.ok(funcionarios);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> buscarPorId(@PathVariable Long id) {
+    public ResponseEntity<Funcionario> buscarPorId(@PathVariable Long id) {
 
-        Funcionario f = service.buscarPorId(id);
+        Funcionario funcionario = funcionarioService.buscarPorId(id);
 
-        if (f != null) {
-            return ResponseEntity.ok(f);
+        if (funcionario == null) {
+            return ResponseEntity.notFound().build();
         }
 
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Funcionário não encontrado.");
+        return ResponseEntity.ok(funcionario);
     }
 
     @PostMapping
-    public ResponseEntity<?> cadastrar(@RequestBody Funcionario novo) {
-        
-        try {
-            
-            Funcionario criado = service.cadastrar(novo);
+    public ResponseEntity<Funcionario> cadastrar(@RequestBody Funcionario funcionario) {
 
-            return ResponseEntity.status(HttpStatus.CREATED).body(criado);
+        Funcionario novoFuncionario = funcionarioService.cadastrar(funcionario);
 
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(novoFuncionario);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> atualizarCompleto(@PathVariable Long id, @RequestBody Funcionario dados) {
+    public ResponseEntity<Funcionario> atualizarCompleto(@PathVariable Long id, @RequestBody Funcionario novosDados) {
 
-        try {
-            
-            Funcionario atualizado = service.atualizarCompleto(id, dados);
+        Funcionario funcionarioAtualizado = funcionarioService.atualizarCompleto(id, novosDados);
 
-            return ResponseEntity.ok(atualizado);
-
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-        }
+        return ResponseEntity.ok(funcionarioAtualizado);
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<?> atualizarParcial(@PathVariable Long id, @RequestBody Funcionario dados) {
-       
-        try {
-            
-            Funcionario atualizado = service.atualizarParcial(id, dados);
-            
-            return ResponseEntity.ok(atualizado);
+    public ResponseEntity<Funcionario> atualizarParcial(@PathVariable Long id, @RequestBody Funcionario novosDados) {
 
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-        }
+        Funcionario funcionarioAtualizado = funcionarioService.atualizarParcial(id, novosDados);
+
+        return ResponseEntity.ok(funcionarioAtualizado);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> excluir(@PathVariable Long id) {
-        
-        if (service.deletar(id)) {
-            
-            return ResponseEntity.ok("Funcionário removido com sucesso.");
+    public ResponseEntity<Void> deletar(@PathVariable Long id) {
+
+        boolean deletado = funcionarioService.deletar(id);
+
+        if (deletado) {
+            return ResponseEntity.noContent().build();
         }
         
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Funcionário não encontrado.");
+        return ResponseEntity.notFound().build();
     }
 }

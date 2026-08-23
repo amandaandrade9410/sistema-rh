@@ -13,9 +13,7 @@ public class Funcionario {
 
     public Funcionario() {}
 
-    public Funcionario(Long id, String nome, String email, String telefone, String cargo, String departamento, Double salario, 
-        String cidade, String status) {
-
+    public Funcionario(Long id, String nome, String email, String telefone, String cargo, String departamento, Double salario, String cidade, String status) {
         this.id = id;
         this.nome = nome;
         this.email = email;
@@ -25,15 +23,10 @@ public class Funcionario {
         this.salario = salario;
         this.cidade = cidade;
         this.status = status;
-
     }
 
     public Long getId() { 
         return id; 
-    }
-
-    public void setId(Long id) { 
-        this.id = id; 
     }
 
     public String getNome() { 
