@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RH - Gestão de funcionários</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="fundo" aria-hidden="true">
+    <span class="blob blob-a"></span>
+    <span class="blob blob-b"></span>
+    <span class="blob blob-c"></span>
+</div>
+
+<div class="app">
+    <aside class="lateral">
+        <div class="marca">
+            <span class="marca-sigla">RH</span>
+            <span class="marca-texto">Des.empregados<small>Gestão de pessoas</small></span>
+        </div>
+
+        <div class="grupo-menu">
+            <p class="grupo-titulo">Tipos de Gerenciamento:</p>
+            <button class="menu-item" type="button" data-tela="funcionarios">
+                <svg viewBox="0 0 24 24"><path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="9.5" cy="7" r="3.5"/><path d="M17 8.5l1.8 1.8L22 7"/></svg>
+                Funcionários
+                <span class="selo" id="selo-funcionarios">0</span>
+            </button>
+            <button class="menu-item" type="button" data-tela="candidatos">
+                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M8 4v3M16 4v3M7 12h5M7 16h8"/></svg>
+                Candidatos
+                <span class="selo" id="selo-candidatos">0</span>
+            </button>
+        </div>
+
+        <div class="grupo-menu">
+            <p class="grupo-titulo">Ações</p>
+            <button class="menu-item" type="button" data-abrir-cadastro>
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                Novo cadastro
+            </button>
+            <button class="menu-item" type="button" id="atualizar">
+                <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg>
+                Recarregar dados
+            </button>
+        </div>
+
+        <div class="lateral-rodape">
+            <div class="conexao" id="conexao">
+                <span class="ponto"></span>
+                <span id="conexao-texto">Conectando à API…</span>
+            </div>
+            <p class="conexao-url" id="conexao-url"></p>
+        </div>
+    </aside>
+
+    <main class="conteudo">
+        <header class="topo">
+            <div class="topo-titulo">
+                <p class="sobretitulo" id="tela-sobretitulo"> </p>
+                <h1 id="tela-titulo">Funcionários</h1>
+                <p class="topo-descricao" id="tela-descricao"></p>
+            </div>
+            <div class="topo-acoes">
+                <label class="busca">
+                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                    <input type="search" id="busca" placeholder="Buscar por nome, cargo ou cidade" autocomplete="off">
+                </label>
+                <button class="botao primario" type="button" data-abrir-cadastro>
+                    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                    <span id="rotulo-novo">Novo cadastro</span>
+                </button>
+            </div>
+        </header>
+
+        <section class="metricas" id="metricas" aria-label="Resumo por status"></section>
+
+        <div class="aviso" id="aviso" hidden></div>
+
+        <section class="secao">
+            <div class="secao-topo">
+                <h2 id="secao-titulo">Lista</h2>
+                <span class="contador" id="contador"></span>
+            </div>
+            <div class="grade" id="grade"></div>
+        </section>
+    </main>
+</div>
+
+<div class="modal-fundo" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+        <header class="modal-topo">
+            <div>
+                <p class="sobretitulo" id="modal-sobretitulo"> </p>
+                <h2 id="modal-titulo">Novo cadastro</h2>
+            </div>
+            <button class="icone" type="button" id="fechar-modal" aria-label="Fechar">
+                <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </header>
+
+        <form class="formulario" id="formulario" novalidate>
+            <div class="foto-campo">
+                <label class="foto-alvo" id="foto-alvo" tabindex="0">
+                    <input type="file" id="foto" accept="image/*" hidden>
+                    <img id="foto-previa" alt="" hidden>
+                    <span class="foto-vazio" id="foto-vazio">
+                        <svg viewBox="0 0 24 24"><path d="M4 17V9a2 2 0 0 1 2-2h1.5L9 5h6l1.5 2H18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3"/></svg>
+                    </span>
+                </label>
+                <div class="foto-texto">
+                    <strong>Foto da pessoa</strong>
+                    <p>Clique ou arraste uma imagem (opcional). Fica salva neste navegador, ligada ao ID da API.</p>
+                    <button class="botao fantasma pequeno" type="button" id="remover-foto" hidden>Remover foto</button>
+                </div>
+            </div>
+
+            <div class="campos">
+                <label class="campo campo-largo">
+                    <span>Nome <em>*</em></span>
+                    <input type="text" name="nome" required placeholder="Ex.: Ana Silva">
+                </label>
+                <label class="campo">
+                    <span>E-mail <em>*</em></span>
+                    <input type="email" name="email" required placeholder="nome@empresa.com">
+                </label>
+                <label class="campo">
+                    <span>Telefone</span>
+                    <input type="text" name="telefone" placeholder="11999998888" inputmode="numeric">
+                </label>
+                <label class="campo">
+                    <span>Cargo <em>*</em></span>
+                    <input type="text" name="cargo" required placeholder="Ex.: Analista Sênior">
+                </label>
+                <label class="campo">
+                    <span>Departamento</span>
+                    <input type="text" name="departamento" placeholder="Ex.: Empréstimos">
+                </label>
+                <label class="campo">
+                    <span>Salário</span>
+                    <input type="number" name="salario" step="0.01" min="0" placeholder="6500.00">
+                </label>
+                <label class="campo">
+                    <span>Cidade</span>
+                    <input type="text" name="cidade" placeholder="Ex.: São Paulo">
+                </label>
+                <div class="campo campo-largo">
+                    <span>Status</span>
+                    <div class="segmentos" id="segmentos-status"></div>
+                    <input type="hidden" name="status" value="EM_ANALISE">
+                </div>
+            </div>
+
+            <p class="erro-form" id="erro-form" hidden></p>
+
+            <footer class="modal-rodape">
+                <button class="botao fantasma" type="button" id="cancelar">Cancelar</button>
+                <button class="botao primario" type="submit" id="salvar">Salvar</button>
+            </footer>
+        </form>
+    </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="assets/api.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
